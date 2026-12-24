@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f7f4">
+    <meta name="description" content="Dream — مجتمع يساعدك على تحويل أحلامك إلى خطوات وإنجازات.">
+    <title>Dream — أحلامك أقرب</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/dream.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Dream - الرئيسية" data-go="home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>dream</span>
+        </a>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="global-search" type="search" placeholder="ابحث عن حلم أو شخص..." aria-label="ابحث عن حلم أو شخص">
+          <kbd>⌘ K</kbd>
+        </label>
+        <div class="top-actions">
+          <button class="icon-button notification-button" aria-label="الإشعارات"><span>♧</span><i></i></button>
+          <button class="profile-trigger" data-go="profile"><span class="avatar avatar-small avatar-me">ل</span><span>ليان</span><span class="chevron">⌄</span></button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <p class="nav-caption">القائمة</p>
+          <nav class="primary-nav" aria-label="التنقل الرئيسي">
+            <button class="nav-item active" data-go="home"><span class="nav-icon">⌂</span>الرئيسية</button>
+            <button class="nav-item" data-go="explore"><span class="nav-icon">⌕</span>اكتشف</button>
+            <button class="nav-item" data-go="goals"><span class="nav-icon">◎</span>أحلامي <span class="nav-count">3</span></button>
+            <button class="nav-item" data-go="messages"><span class="nav-icon">▤</span>الرسائل <span class="message-dot"></span></button>
+            <button class="nav-item" data-go="profile"><span class="nav-icon">♙</span>ملفي الشخصي</button>
+          </nav>
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-prompt">
+            <span class="prompt-star">✦</span>
+            <h3>حلمك يستحق أن يبدأ</h3>
+            <p>خطوة صغيرة اليوم تصنع فرقاً كبيراً غداً.</p>
+            <button class="button button-dark button-full" data-action="new-goal">أضف حلماً <span>＋</span></button>
+          </div>
+          <div class="sidebar-bottom">
+            <button class="quiet-link"><span>⚙</span> الإعدادات</button>
+            <p>© 2026 Dream Community</p>
+          </div>
+        </aside>
+
+        <main id="main-content" tabindex="-1">
+          <section class="view active" id="view-home" aria-labelledby="home-title">
+            <div class="welcome-row">
+              <div>
+                <p class="eyebrow">الأربعاء، 24 ديسمبر 2026</p>
+                <h1 id="home-title">مساء الخير، ليان <span class="wave">✦</span></h1>
+                <p class="muted">كل حلم عظيم يبدأ بخطوة صغيرة.</p>
+              </div>
+              <button class="button button-primary hide-mobile" data-action="new-post"><span>＋</span> شارك لحظتك</button>
+            </div>
+
+            <section class="stories-section" aria-label="قصص الأصدقاء">
+              <div class="section-heading"><div><h2>لحظات ملهمة</h2><p>تابع خطوات مجتمعك اليوم</p></div><button class="text-button" data-go="explore">عرض الكل <span>←</span></button></div>
+              <div class="stories">
+                <button class="story story-add" data-action="new-post"><span class="story-ring"><span class="story-avatar add-avatar">＋</span></span><span>أضف لحظتك</span></button>
+                <button class="story" data-story="سارة"><span class="story-ring ring-peach"><span class="story-avatar">س</span></span><span>سارة</span></button>
+                <button class="story" data-story="عمر"><span class="story-ring ring-lilac"><span class="story-avatar">ع</span></span><span>عمر</span></button>
+                <button class="story" data-story="نور"><span class="story-ring ring-mint"><span class="story-avatar">ن</span></span><span>نور</span></button>
+                <button class="story" data-story="يوسف"><span class="story-ring ring-blue"><span class="story-avatar">ي</span></span><span>يوسف</span></button>
+                <button class="story" data-story="مريم"><span class="story-ring ring-yellow"><span class="story-avatar">م</span></span><span>مريم</span></button>
+                <button class="story" data-story="خالد"><span class="story-ring ring-pink"><span class="story-avatar">خ</span></span><span>خالد</span></button>
+              </div>
+            </section>
+
+            <div class="home-columns">
+              <section class="feed-column">
+                <div class="feed-toolbar"><div class="feed-tabs"><button class="feed-tab selected" data-feed="for-you">لك</button><button class="feed-tab" data-feed="following">أتابعهم</button></div><button class="icon-button filter-button" aria-label="خيارات العرض">☷</button></div>
+                <div id="feed-list" class="feed-list"></div>
+              </section>
+              <aside class="home-aside">
+                <section class="widget dream-widget">
+                  <div class="widget-title"><div><span class="eyebrow">رحلتك هذا الأسبوع</span><h3>أحلامك تتحرك ✦</h3></div><button class="more-button" aria-label="المزيد">•••</button></div>
+                  <div class="weekly-stats"><div class="stat-number">3 <span>من 5</span></div><span class="stat-icon">↗</span></div>
+                  <div class="progress-track"><span style="width:60%"></span></div>
+                  <p class="widget-note">أنت على الطريق الصحيح. استمر!</p>
+                  <button class="text-button" data-go="goals">تابع أهدافك <span>←</span></button>
+                </section>
+                <section class="widget people-widget">
+                  <div class="widget-title"><h3>أشخاص قد يلهمونك</h3><button class="text-button" data-go="explore">الكل</button></div>
+                  <div class="person-row"><span class="avatar avatar-peach">س</span><span class="person-info"><b>سارة العتيبي</b><small>تصميم · ٢.٤ ألف متابع</small></span><button class="follow-button">＋</button></div>
+                  <div class="person-row"><span class="avatar avatar-lilac">ع</span><span class="person-info"><b>عمر الحربي</b><small>ريادة أعمال · ١.٨ ألف</small></span><button class="follow-button">＋</button></div>
+                  <div class="person-row"><span class="avatar avatar-mint">ن</span><span class="person-info"><b>نور الهاشمي</b><small>فن ورسم · ٩٨٠ متابع</small></span><button class="follow-button">＋</button></div>
+                </section>
+                <div class="quote-card"><span>“</span><p>لا تنتظر أن تصبح مستعداً تماماً، ابدأ بما لديك.</p><small>— تذكير اليوم</small></div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-explore" aria-labelledby="explore-title">
+            <div class="page-heading"><div><p class="eyebrow">عالم من الإمكانيات</p><h1 id="explore-title">اكتشف الإلهام</h1><p class="muted">قصص وأفكار من أشخاص يخطون نحو أحلامهم.</p></div><span class="heading-art">✦</span></div>
+            <div class="filter-chips"><button class="chip active">الكل</button><button class="chip">فن وإبداع</button><button class="chip">تعلم</button><button class="chip">أعمال</button><button class="chip">صحة وحياة</button><button class="chip">سفر</button></div>
+            <div class="discover-grid" id="discover-grid"></div>
+          </section>
+
+          <section class="view" id="view-goals" aria-labelledby="goals-title">
+            <div class="page-heading"><div><p class="eyebrow">رحلتك، على طريقتك</p><h1 id="goals-title">أحلامي</h1><p class="muted">كل تقدم، مهما كان صغيراً، يستحق الاحتفال.</p></div><button class="button button-primary" data-action="new-goal"><span>＋</span> حلم جديد</button></div>
+            <div class="goal-summary"><div><span class="summary-icon">✦</span><span><b>3 أحلام</b><small>تعملين عليها الآن</small></span></div><div><span class="summary-icon summary-green">✓</span><span><b>7 خطوات</b><small>أنجزتِها هذا الشهر</small></span></div><div><span class="summary-icon summary-yellow">⚡</span><span><b>5 أيام</b><small>سلسلة الاستمرار</small></span></div></div>
+            <div class="goals-header"><h2>رحلتي الحالية</h2><button class="text-button">ترتيب حسب: الأحدث⌄</button></div>
+            <div class="goals-grid" id="goals-grid"></div>
+          </section>
+
+          <section class="view" id="view-messages" aria-labelledby="messages-title">
+            <div class="page-heading"><div><p class="eyebrow">خطوة بخطوة، معاً</p><h1 id="messages-title">الرسائل</h1><p class="muted">تواصل مع أشخاص يشاركونك الشغف.</p></div><button class="icon-button new-message" aria-label="رسالة جديدة">＋</button></div>
+            <div class="messages-panel">
+              <div class="conversation-list"><label class="conversation-search"><span>⌕</span><input id="conversation-search" placeholder="ابحث في الرسائل"></label><div id="conversation-items"></div></div>
+              <div class="chat-window" id="chat-window"><div class="empty-chat"><span>✉</span><h3>مساحتك للحوار</h3><p>اختَر محادثة وابدأ الحديث عن أحلامكم.</p></div></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-profile" aria-labelledby="profile-title">
+            <div class="profile-cover"><span>✦</span></div>
+            <div class="profile-main">
+              <div class="profile-topline"><span class="avatar profile-avatar avatar-me">ل</span><button class="button button-outline" data-action="edit-profile">تعديل الملف الشخصي</button></div>
+              <h1 id="profile-title">ليان أحمد</h1><p class="profile-handle">@layan.dreams <span>·</span> الرياض، السعودية</p>
+              <p class="profile-bio">أتعلم، أحلم، وأخطو كل يوم نحو نسخة أفضل مني. 🌱</p>
+              <div class="profile-numbers"><span><b id="profile-post-count">12</b> منشور</span><span><b>348</b> متابع</span><span><b>219</b> أتابع</span></div>
+              <div class="profile-tabs"><button class="selected">منشوراتي</button><button>أحلامي</button><button>المحفوظات</button></div>
+              <div class="profile-posts" id="profile-posts"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <nav class="mobile-nav" aria-label="تنقل الجوال">
+        <button class="mobile-nav-item active" data-go="home"><span>⌂</span><small>الرئيسية</small></button>
+        <button class="mobile-nav-item" data-go="explore"><span>⌕</span><small>اكتشف</small></button>
+        <button class="mobile-create" data-action="new-post" aria-label="إنشاء منشور">＋</button>
+        <button class="mobile-nav-item" data-go="messages"><span>▤</span><small>الرسائل</small></button>
+        <button class="mobile-nav-item" data-go="profile"><span>♙</span><small>حسابي</small></button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" data-action="close-modal" aria-label="إغلاق">×</button>
+        <div id="modal-content"></div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

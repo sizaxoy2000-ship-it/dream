@@ -1,0 +1,19 @@
+{
+  "name": "Dream — أحلامك أقرب",
+  "short_name": "Dream",
+  "description": "مجتمع يساعدك على تحويل أحلامك إلى خطوات وإنجازات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#f7f7f4",
+  "icons": [
+    {
+      "src": "/dream.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
