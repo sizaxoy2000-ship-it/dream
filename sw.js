@@ -1,4 +1,4 @@
-const CACHE_NAME = "dream-shell-v2";
+const CACHE_NAME = "dream-shell-v3";
 const APP_SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/dream.svg"];
 
 self.addEventListener("install", event => {

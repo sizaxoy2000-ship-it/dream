@@ -8,7 +8,7 @@ const seedGoals = [
   {id:"g2",icon:"⌘",category:"مشروع شخصي",title:"إطلاق متجري الإلكتروني",description:"أحول شغفي بالأعمال اليدوية لمشروع",progress:35,steps:"٣ من ٨ خطوات",tone:"peach"},
   {id:"g3",icon:"◉",category:"صحة وعافية",title:"الجري لمسافة 5 كيلومترات",description:"أهتم بصحتي خطوة بخطوة",progress:80,steps:"٨ من ١٠ خطوات",tone:"mint"}
 ];
-const conversations = [
+const conversationSeed = [
   {id:"sarah",name:"سارة العتيبي",initial:"س",tone:"peach",time:"١٠:٤٢ ص",preview:"متحمسة أشوف مشروعك! ✨",messages:[{text:"أهلًا ليان! كيف ماشية رحلة التصميم؟",mine:false},{text:"الحمدلله، خلصت أول درس وبدأت أطبق على فكرتي 🌱",mine:true},{text:"متحمسة أشوف مشروعك! ✨",mine:false}]},
   {id:"omar",name:"عمر الحربي",initial:"ع",tone:"lilac",time:"أمس",preview:"شكراً على النصيحة 🙌",messages:[{text:"هل جربتِ منصة فيجما؟",mine:false},{text:"نعم، بدأت أتعلم عليها هذا الأسبوع.",mine:true},{text:"شكراً على النصيحة 🙌",mine:false}]},
   {id:"noor",name:"نور الهاشمي",initial:"ن",tone:"mint",time:"الثلاثاء",preview:"كلنا نبدأ من مكان ما 💚",messages:[{text:"رسوماتك جميلة يا نور!",mine:true},{text:"شكرًا لكِ! كلنا نبدأ من مكان ما 💚",mine:false}]},
@@ -25,9 +25,23 @@ const loadStored = (key, fallback) => {
 };
 let posts = loadStored("dream-posts", seedPosts);
 let goals = loadStored("dream-goals", seedGoals);
+let conversations = loadStored("dream-conversations", conversationSeed);
+let accounts = loadStored("dream-accounts", [{name:"Dream",email:"dreamcompanyofficialdream@gmail.com",initial:"د"}]);
+let currentAccount = JSON.parse(localStorage.getItem("dream-current-account") || "null");
 let activeConversation = null;
 let pendingImage = "";
 let toastTimer;
+
+const setWelcomeDetails = () => {
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "صباح الخير" : hour < 18 ? "مساء الخير" : "مساء الخير";
+  const date = new Intl.DateTimeFormat("ar-SA", {weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+  const welcome = document.querySelector(".welcome-row .eyebrow");
+  const heading = document.querySelector("#home-title");
+  if (welcome) welcome.textContent = date;
+  if (heading) heading.innerHTML = `${greeting}، ليان <span class="wave">✦</span>`;
+};
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const avatarHTML = (initial, tone, extra = "") => `<span class="avatar avatar-${escapeHTML(tone)} ${extra}">${escapeHTML(initial)}</span>`;
@@ -56,7 +70,7 @@ function renderPost(post) {
   return `<article class="post-card" data-post-id="${escapeHTML(post.id)}">
     <div class="post-head">${avatarHTML(post.initial || "ل", post.tone || "me")}<div class="post-author"><b>${escapeHTML(post.name || "ليان أحمد")}</b><small>${escapeHTML(post.handle || "layan.dreams")} · ${escapeHTML(post.time || "الآن")}</small></div><button class="more-button" aria-label="خيارات المنشور">•••</button></div>
     <p class="post-text">${escapeHTML(post.text)}</p>${visual}
-    <div class="post-meta"><button class="like-action ${isLiked?"liked":""}" aria-label="إعجاب"><span class="like-icon">${isLiked?"♥":"♡"}</span><span>${(post.likes || 0) + (isLiked?1:0)}</span></button><button class="comment-action"><span>◯</span><span>${post.comments || 0} تعليق</span></button><button class="save-action" aria-label="حفظ المنشور">♧</button></div>
+    <div class="post-meta"><button class="like-action ${isLiked?"liked":""}" aria-label="إعجاب" aria-pressed="${isLiked}"><span class="like-icon">${isLiked?"♥":"♡"}</span><span>${(post.likes || 0) + (isLiked?1:0)}</span></button><button class="comment-action"><span>◯</span><span>${post.comments || 0} تعليق</span></button><button class="save-action" aria-label="حفظ المنشور" aria-pressed="${Boolean(post.saved)}">${post.saved?"♥":"♧"}</button></div>
   </article>`;
 }
 function renderFeed() {
@@ -96,25 +110,53 @@ function renderChat() {
     panel.innerHTML = `<div class="empty-chat"><span>✉</span><h3>مساحتك للحوار</h3><p>اختَر محادثة وابدأ الحديث عن أحلامكم.</p></div>`;
     return;
   }
-  panel.innerHTML = `<div class="chat-header">${avatarHTML(chat.initial,chat.tone)}<span><b>${chat.name}</b><small>نشط الآن</small></span></div><div class="chat-messages">${chat.messages.map(msg=>`<div class="bubble ${msg.mine?"mine":""}">${escapeHTML(msg.text)}</div>`).join("")}</div><form class="chat-compose" id="chat-compose"><input name="message" placeholder="اكتب رسالة..." autocomplete="off" aria-label="اكتب رسالة"><button aria-label="إرسال">➤</button></form>`;
+  panel.innerHTML = `<div class="chat-header">${avatarHTML(chat.initial,chat.tone)}<span><b>${chat.name}</b><small>نشط الآن</small></span><a class="chip" href="https://gemini.google.com/app" target="_blank" rel="noopener" aria-label="فتح Gemini">Gemini ↗</a></div><div class="chat-messages">${chat.messages.map(msg=>`<div class="bubble ${msg.mine?"mine":""}">${escapeHTML(msg.text)}</div>`).join("")}</div><form class="chat-compose" id="chat-compose"><input name="message" placeholder="اكتب رسالة..." autocomplete="off" aria-label="اكتب رسالة"><button aria-label="إرسال">➤</button></form>`;
   panel.querySelector(".chat-messages").scrollTop = panel.querySelector(".chat-messages").scrollHeight;
 }
 function navigate(view) {
   document.querySelectorAll(".view").forEach(section => section.classList.toggle("active", section.id === `view-${view}`));
   document.querySelectorAll("[data-go]").forEach(button => button.classList.toggle("active", button.dataset.go === view));
+  document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.go === view));
+  document.querySelectorAll(".mobile-nav-item").forEach(button => button.classList.toggle("active", button.dataset.go === view));
   document.querySelector("#main-content").focus({preventScroll:true});
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function openModal(kind) {
   const content = document.querySelector("#modal-content");
   pendingImage = "";
-  if (kind === "new-post") {
+  if (kind === "accounts") {
+    content.innerHTML = `<p class="eyebrow">حساب Dream</p><h2 id="modal-title">أنشئ حسابك أو افتح حساباً آخر</h2><p class="modal-intro">يُحفظ الحساب على هذا الجهاز الآن؛ الربط الآمن مع Google يحتاج إعداد OAuth على الاستضافة.</p><form id="account-form"><label class="form-label" for="account-name">الاسم</label><input class="form-input" id="account-name" name="name" maxlength="50" required value="${escapeHTML(currentAccount?.name||"Dream")}"><label class="form-label" for="account-email">البريد الإلكتروني</label><input class="form-input" id="account-email" name="email" type="email" required value="${escapeHTML(currentAccount?.email||"dreamcompanyofficialdream@gmail.com")}" placeholder="name@gmail.com"><button class="button button-primary modal-submit" type="submit">متابعة إلى Dream <span>✦</span></button></form>${accounts.length?`<div class="profile-numbers">${accounts.map(account=>`<button class="chip" data-switch-account="${escapeHTML(account.email)}">${escapeHTML(account.name)}</button>`).join("")}</div>`:""}<a class="button button-outline modal-submit" href="https://accounts.google.com/signin/v2/identifier?Email=dreamcompanyofficialdream@gmail.com" target="_blank" rel="noopener">المتابعة مع Gmail</a>`;
+    document.querySelector("#account-form").addEventListener("submit", event=>{
+      event.preventDefault();
+      const form=new FormData(event.currentTarget);
+      const account={name:String(form.get("name")).trim(),email:String(form.get("email")).trim(),initial:String(form.get("name")).trim().charAt(0)||"د"};
+      if(!account.name||!account.email)return;
+      if(!accounts.some(item=>item.email===account.email))accounts.push(account);
+      currentAccount=account;
+      localStorage.setItem("dream-accounts",JSON.stringify(accounts));
+      localStorage.setItem("dream-current-account",JSON.stringify(account));
+      applyAccount();closeModal();showToast(`مرحباً ${account.name} 👋`);
+    });
+  } else if (kind === "new-post") {
     content.innerHTML = `<p class="eyebrow">شارك رحلتك مع المجتمع</p><h2 id="modal-title">لحظتك قد تلهم أحداً ✦</h2><p class="modal-intro">كل خطوة تستحق أن تُروى، مهما كانت بسيطة.</p><form id="post-form"><label class="form-label" for="post-text">ماذا تود أن تشارك؟</label><textarea class="form-textarea" id="post-text" name="text" maxlength="700" placeholder="اكتب عن حلمك أو إنجازك أو خطوة أسعدتك..." required></textarea><label class="form-label" for="post-image">أضف صورة (اختياري)</label><div class="upload-area">صورة من رحلتك<input id="post-image" type="file" accept="image/*"></div><div id="form-error" class="modal-error" aria-live="polite"></div><button class="button button-primary modal-submit">نشر اللحظة <span>✦</span></button></form>`;
     document.querySelector("#post-image").addEventListener("change", handleImage);
     document.querySelector("#post-form").addEventListener("submit", submitPost);
   } else if (kind === "new-goal") {
     content.innerHTML = `<p class="eyebrow">ابدأ بخطوة واضحة</p><h2 id="modal-title">ما الحلم الذي تود تحقيقه؟</h2><p class="modal-intro">حوّل أمنيتك إلى هدف صغير قابل للإنجاز.</p><form id="goal-form"><label class="form-label" for="goal-title">اسم الحلم</label><input class="form-input" id="goal-title" name="title" maxlength="70" placeholder="مثال: تعلم لغة جديدة" required><label class="form-label" for="goal-category">المجال</label><select class="form-select" id="goal-category" name="category"><option>تعلم ومهارات</option><option>فن وإبداع</option><option>صحة وعافية</option><option>مشروع شخصي</option><option>سفر وتجارب</option></select><label class="form-label" for="goal-description">خطوتي الأولى</label><input class="form-input" id="goal-description" name="description" maxlength="100" placeholder="ما أول شيء ستفعله؟"><button class="button button-primary modal-submit">أضف حلمي <span>✦</span></button></form>`;
     document.querySelector("#goal-form").addEventListener("submit", submitGoal);
+  } else if (kind === "comments") {
+    const postId=document.querySelector(".comment-action.active-comment")?.closest(".post-card")?.dataset.postId;
+    const post=posts.find(item=>item.id===postId)||posts[0];
+    const comments=post.commentsData||[];
+    content.innerHTML=`<p class="eyebrow">محادثة المنشور</p><h2 id="modal-title">التعليقات</h2><div class="chat-messages" style="max-height:260px">${comments.map(comment=>`<div class="bubble">${escapeHTML(comment)}</div>`).join("")||'<p class="muted">كن أول من يضيف تعليقاً.</p>'}</div><form id="comment-form"><label class="form-label" for="comment-text">تعليقك</label><input class="form-input" id="comment-text" name="comment" required maxlength="300"><button class="button button-primary modal-submit" type="submit">إضافة التعليق</button></form>`;
+    document.querySelector("#comment-form").addEventListener("submit",event=>{
+      event.preventDefault();
+      const comment=String(new FormData(event.currentTarget).get("comment")).trim();
+      if(!comment)return;
+      post.commentsData=[... (post.commentsData||[]),comment];
+      post.comments=(post.comments||0)+1;
+      if(persist("dream-posts",posts)){closeModal();renderFeed();showToast("تمت إضافة التعليق.");}
+    });
   } else {
     content.innerHTML = `<p class="eyebrow">ملفك الشخصي</p><h2 id="modal-title">تعديل الملف الشخصي</h2><p class="modal-intro">حدّث نبذتك التعريفية.</p><form id="profile-form"><label class="form-label" for="profile-bio-input">نبذة عنك</label><textarea class="form-textarea" id="profile-bio-input" maxlength="180">أتعلم، أحلم، وأخطو كل يوم نحو نسخة أفضل مني. 🌱</textarea><button class="button button-primary modal-submit">حفظ التغييرات</button></form>`;
     document.querySelector("#profile-form").addEventListener("submit", event => {event.preventDefault();document.querySelector(".profile-bio").textContent=event.currentTarget.querySelector("textarea").value;closeModal();showToast("تم تحديث ملفك الشخصي");});
@@ -123,6 +165,18 @@ function openModal(kind) {
   setTimeout(() => content.querySelector("input,textarea")?.focus(), 0);
 }
 function closeModal() { document.querySelector("#modal-backdrop").hidden = true; }
+function applyAccount() {
+  if(!currentAccount)return;
+  const name=document.querySelector("#top-name");
+  const avatar=document.querySelector("#top-avatar");
+  if(name)name.textContent=currentAccount.name;
+  if(avatar)avatar.textContent=currentAccount.initial||currentAccount.name.charAt(0);
+  document.querySelectorAll(".avatar-me").forEach(el=>el.textContent=currentAccount.initial||currentAccount.name.charAt(0));
+  const profileName=document.querySelector("#profile-title");
+  if(profileName)profileName.textContent=currentAccount.name;
+  const handle=document.querySelector(".profile-handle");
+  if(handle)handle.innerHTML=`@${escapeHTML(currentAccount.email.split("@")[0])} <span>·</span> متصل الآن`;
+}
 function handleImage(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -147,7 +201,7 @@ function submitPost(event) {
   event.preventDefault();
   const text = new FormData(event.currentTarget).get("text").trim();
   if (!text) return;
-  const post = {id:`p${Date.now()}`,name:"ليان أحمد",initial:"ل",tone:"me",handle:"layan.dreams",time:"الآن",text,image:pendingImage,art:"✦",likes:0,comments:0};
+  const post = {id:`p${Date.now()}`,name:currentAccount?.name||"ليان أحمد",initial:currentAccount?.initial||"ل",tone:"me",handle:currentAccount?.email.split("@")[0]||"layan.dreams",time:"الآن",text,image:pendingImage,art:"✦",likes:0,comments:0,commentsData:[]};
   posts.unshift(post);
   if (!persist("dream-posts",posts)) {posts.shift();return;}
   renderFeed(); closeModal(); navigate("home"); showToast("تم نشر لحظتك بنجاح ✦");
@@ -162,14 +216,23 @@ function submitGoal(event) {
   renderGoals();closeModal();navigate("goals");showToast("أُضيف حلمك الجديد. كل التوفيق! ✨");
 }
 document.addEventListener("click", event => {
+  const switchAccount=event.target.closest("[data-switch-account]");
+  if(switchAccount){
+    const account=accounts.find(item=>item.email===switchAccount.dataset.switchAccount);
+    if(account){currentAccount=account;localStorage.setItem("dream-current-account",JSON.stringify(account));applyAccount();closeModal();showToast(`تم فتح حساب ${account.name}.`);}
+    return;
+  }
   const go = event.target.closest("[data-go]");
   if (go) {event.preventDefault();navigate(go.dataset.go);return;}
   const action = event.target.closest("[data-action]");
   if (action) {
+    if(action.dataset.action==="accounts"){openModal("accounts");return;}
     if (action.dataset.action==="new-post") openModal("new-post");
     if (action.dataset.action==="new-goal") openModal("new-goal");
     if (action.dataset.action==="close-modal") closeModal();
     if (action.dataset.action==="edit-profile") openModal("edit-profile");
+    if (action.dataset.action==="notifications") showToast("لا توجد إشعارات جديدة حالياً.");
+    if (action.dataset.action==="settings") showToast("الإعدادات متاحة في النسخة الكاملة قريباً.");
     if (action.dataset.action==="add-step") {
       const card = action.closest(".goal-card"), goal = goals.find(item=>item.id===card.dataset.goalId);
       goal.progress=Math.min(100,goal.progress+10);
@@ -182,9 +245,21 @@ document.addEventListener("click", event => {
   const like = event.target.closest(".like-action");
   if (like) {const post=posts.find(item=>item.id===like.closest(".post-card").dataset.postId);post.liked=!post.liked;if(persist("dream-posts",posts))renderFeed();return;}
   const comment = event.target.closest(".comment-action");
-  if(comment){showToast("التعليقات ستتوفر قريباً.");return;}
+  if(comment){
+    document.querySelectorAll(".comment-action").forEach(button=>button.classList.remove("active-comment"));
+    comment.classList.add("active-comment");
+    openModal("comments");
+    return;
+  }
   const save = event.target.closest(".save-action");
-  if(save){save.textContent=save.textContent==="♧"?"♥":"♧";showToast("تم تحديث المحفوظات.");return;}
+  if(save){
+    const post=posts.find(item=>item.id===save.closest(".post-card").dataset.postId);
+    post.saved=!post.saved;
+    save.textContent=post.saved?"♥":"♧";
+    save.setAttribute("aria-pressed",String(Boolean(post.saved)));
+    if(persist("dream-posts",posts))showToast(post.saved?"تم حفظ المنشور في المحفوظات.":"تمت إزالة المنشور من المحفوظات.");
+    return;
+  }
   const follow = event.target.closest(".follow-button");
   if(follow){follow.classList.toggle("following");follow.textContent=follow.classList.contains("following")?"✓":"＋";showToast(follow.classList.contains("following")?"بدأت بمتابعة هذا الشخص":"تم إلغاء المتابعة");return;}
   const story = event.target.closest("[data-story]");
@@ -200,12 +275,55 @@ document.addEventListener("submit", event => {
   if(!text)return;
   const chat=conversations.find(item=>item.id===activeConversation);
   chat.messages.push({text,mine:true});chat.preview=text;chat.time="الآن";
+  persist("dream-conversations",conversations);
   renderConversations(document.querySelector("#conversation-search").value);renderChat();
 });
 document.querySelector("#conversation-search").addEventListener("input",event=>renderConversations(event.target.value.trim()));
-document.querySelector("#global-search").addEventListener("keydown",event=>{if(event.key==="Enter"&&event.currentTarget.value.trim()){navigate("explore");showToast("نتائج البحث ستتوفر قريباً.");}});
+document.querySelector("#global-search").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    const query=event.currentTarget.value.trim();
+    if(!query)return;
+    const matches=posts.filter(post=>[post.name,post.handle,post.text].some(value=>String(value||"").toLowerCase().includes(query.toLowerCase())));
+    if(matches.length){
+      navigate("home");
+      document.querySelector("#feed-list").innerHTML=matches.map(renderPost).join("");
+      showToast(`وجدنا ${matches.length} من المنشورات.`);
+    }else{
+      navigate("explore");
+      const cards=[...document.querySelectorAll(".discover-card")];
+      let found=0;
+      cards.forEach(card=>{
+        const visible=card.textContent.toLowerCase().includes(query.toLowerCase());
+        card.hidden=!visible;
+        if(visible)found++;
+      });
+      showToast(found?`وجدنا ${found} نتيجة للإلهام.`:"لا توجد نتائج مطابقة.");
+    }
+  }
+});
 document.querySelectorAll(".chip").forEach(chip=>chip.addEventListener("click",()=>{document.querySelectorAll(".chip").forEach(item=>item.classList.remove("active"));chip.classList.add("active");}));
-document.querySelectorAll(".feed-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".feed-tab").forEach(item=>item.classList.remove("selected"));tab.classList.add("selected");}));
+document.querySelectorAll(".feed-tab").forEach(tab=>tab.addEventListener("click",()=>{
+  document.querySelectorAll(".feed-tab").forEach(item=>item.classList.remove("selected"));
+  tab.classList.add("selected");
+  if(tab.dataset.feed==="following"){
+    const following=posts.filter(post=>["عمر الحربي","نور الهاشمي","سارة العتيبي"].includes(post.name));
+    document.querySelector("#feed-list").innerHTML=(following.length?following:posts).map(renderPost).join("");
+  }else{
+    renderFeed();
+  }
+}));
+document.querySelectorAll(".profile-tabs button").forEach(tab=>tab.addEventListener("click",()=>{
+  document.querySelectorAll(".profile-tabs button").forEach(item=>item.classList.remove("selected"));
+  tab.classList.add("selected");
+  if(tab.textContent.includes("أحلامي")){
+    document.querySelector("#profile-posts").innerHTML=goals.slice(0,6).map(goal=>`<div class="profile-post-thumb" title="${escapeHTML(goal.title)}">${escapeHTML(goal.icon)}</div>`).join("");
+  }else if(tab.textContent.includes("المحفوظات")){
+    const saved=posts.filter(post=>post.saved);
+    document.querySelector("#profile-posts").innerHTML=saved.length?saved.map(post=>`<div class="profile-post-thumb" title="${escapeHTML(post.text)}">${escapeHTML(post.art||"✦")}</div>`).join(""):`<p class="muted">لا توجد منشورات محفوظة بعد.</p>`;
+  }else{
+    document.querySelector("#profile-posts").innerHTML=posts.slice(0,6).map(post=>`<div class="profile-post-thumb" title="${escapeHTML(post.text)}">${escapeHTML(post.art||"✦")}</div>`).join("");
+  }
+}));
 document.querySelector("#modal-backdrop").addEventListener("click",event=>{if(event.target.id==="modal-backdrop")closeModal();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal();if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();document.querySelector("#global-search").focus();}});
 
@@ -214,4 +332,7 @@ renderGoals();
 renderExplore();
 renderConversations();
 renderChat();
+setWelcomeDetails();
+applyAccount();
+if(!currentAccount)setTimeout(()=>openModal("accounts"),350);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("Service worker registration failed",error));
